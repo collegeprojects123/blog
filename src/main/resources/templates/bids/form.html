@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Bid - Freelance ProjectBoard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/projects}">
+                <i class="bi bi-briefcase"></i> Freelance ProjectBoard
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/projects}">
+                            <i class="bi bi-list-ul"></i> All Projects
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/projects/new}">
+                            <i class="bi bi-plus-circle"></i> Post Project
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container my-4">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a th:href="@{/projects}">Projects</a></li>
+                <li class="breadcrumb-item">
+                    <a th:href="@{/projects/{id}(id=${project.id})}" th:text="${project.title}">Project</a>
+                </li>
+                <li class="breadcrumb-item active">Submit Bid</li>
+            </ol>
+        </nav>
+
+        <div class="row">
+            <!-- Bid Form -->
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h4 class="mb-0"><i class="bi bi-hand-thumbs-up"></i> Submit Your Bid</h4>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/bids(projectId=${project.id})}" th:object="${bid}" method="post">
+                            
+                            <!-- Freelancer Email -->
+                            <div class="mb-3">
+                                <label for="freelancerEmail" class="form-label">Your Email <span class="text-danger">*</span></label>
+                                <input type="email" class="form-control" id="freelancerEmail" th:field="*{freelancerEmail}" 
+                                       placeholder="freelancer@example.com" required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('freelancerEmail')}" th:errors="*{freelancerEmail}">
+                                    Email error
+                                </div>
+                                <div class="form-text">This email will be used to contact you</div>
+                            </div>
+
+                            <!-- Bid Amount -->
+                            <div class="mb-3">
+                                <label for="bidAmount" class="form-label">Bid Amount (USD) <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" class="form-control" id="bidAmount" th:field="*{bidAmount}" 
+                                           step="0.01" min="0.01" placeholder="750.00" required>
+                                </div>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('bidAmount')}" th:errors="*{bidAmount}">
+                                    Bid amount error
+                                </div>
+                                <div class="form-text">
+                                    Project budget: <strong class="text-success">$<span th:text="${#numbers.formatDecimal(project.budget, 1, 2)}">0.00</span></strong>
+                                </div>
+                            </div>
+
+                            <!-- Message/Proposal -->
+                            <div class="mb-3">
+                                <label for="message" class="form-label">Your Proposal <span class="text-danger">*</span></label>
+                                <textarea class="form-control" id="message" th:field="*{message}" 
+                                          rows="6" placeholder="Explain why you're the best fit for this project..." required></textarea>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('message')}" th:errors="*{message}">
+                                    Message error
+                                </div>
+                                <div class="form-text">Minimum 10 characters, maximum 1000 characters</div>
+                            </div>
+
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle"></i> 
+                                <strong>Note:</strong> You can only submit one bid per project. Make sure your proposal is competitive!
+                            </div>
+
+                            <!-- Buttons -->
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <a th:href="@{/projects/{id}(id=${project.id})}" class="btn btn-secondary">
+                                    <i class="bi bi-x-circle"></i> Cancel
+                                </a>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="bi bi-check-circle"></i> Submit Bid
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Project Summary Sidebar -->
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="bi bi-info-circle"></i> Project Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        <h6 th:text="${project.title}">Project Title</h6>
+                        <p class="text-muted small mb-2">
+                            <i class="bi bi-tag"></i> <span th:text="${project.category}">Category</span>
+                        </p>
+                        
+                        <hr>
+                        
+                        <p><strong>Budget:</strong><br>
+                           <span class="text-success fs-5">$<span th:text="${#numbers.formatDecimal(project.budget, 1, 2)}">0.00</span></span>
+                        </p>
+                        
+                        <p><strong>Deadline:</strong><br>
+                           <span th:text="${#temporals.format(project.deadline, 'MMMM dd, yyyy')}">January 01, 2025</span>
+                        </p>
+                        
+                        <p><strong>Current Bids:</strong><br>
+                           <span class="badge bg-info" th:text="${project.bidCount}">0</span>
+                        </p>
+                        
+                        <hr>
+                        
+                        <p class="mb-0"><strong>Description:</strong></p>
+                        <p class="small" th:text="${#strings.abbreviate(project.description, 150)}">
+                            Project description...
+                        </p>
+                        
+                        <a th:href="@{/projects/{id}(id=${project.id})}" class="btn btn-outline-primary btn-sm w-100">
+                            <i class="bi bi-eye"></i> View Full Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-5 py-4 bg-light">
+        <div class="container text-center">
+            <p class="text-muted mb-0">
+                &copy; 2025 Freelance ProjectBoard | Advanced Java Programming
+            </p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
